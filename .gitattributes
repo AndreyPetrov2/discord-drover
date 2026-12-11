@@ -4,3 +4,4 @@
 *.dfm text eol=crlf
 *.inc text eol=crlf
 *.ini text eol=crlf
+*.cmd text eol=crlf

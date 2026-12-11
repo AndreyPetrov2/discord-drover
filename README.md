@@ -6,6 +6,14 @@ Additionally, the program slightly modifies Discord's outgoing UDP traffic, whic
 
 The program works locally at the specific process level (without drivers) and does not affect the operating system globally. This approach serves as an alternative to using a global VPN (such as TUN interfaces and others).
 
+## Win64 build for the Discord 1.0.9273 updater
+
+With an unauthenticated SOCKS5 proxy in `drover.ini`, this branch sets `ALL_PROXY` to the configured SOCKS5 URL in the Discord process. This overrides an inherited value for that process and its children. It leaves Windows proxy settings, HTTP mode and Direct mode unchanged.
+
+Run `build-win64.cmd test` from the repository root in the **RAD Studio Command Prompt** with Delphi Win64 installed. This builds `Win64\Release\version.dll` and checks the proxy environment in temporary test processes without starting Discord or contacting a proxy. Use `build-win64.cmd` to build only.
+
+Exit Discord completely. Back up the previous DLL and replace only `version.dll` next to the active `Discord.exe` in the `app-*` folder. Keep your existing `drover.ini`. Start Discord with its usual shortcut. The upstream release linked below does not include this change.
+
 ## Installation
 
 The latest version of the program can be downloaded from the [latest release page](https://github.com/hdrover/discord-drover/releases/latest).

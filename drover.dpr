@@ -256,18 +256,25 @@ begin
     bInheritHandles, dwCreationFlags, lpEnvironment, lpCurrentDirectory, lpStartupInfo, lpProcessInformation);
 end;
 
-procedure BuildCommandLineCache;
+procedure ConfigureDiscordProxy;
 var
-  s: string;
+  s, proxyUrl: string;
 begin
   if Assigned(RealGetCommandLineW) then
     s := RealGetCommandLineW
   else
     s := GetCommandLineW;
-  if proxyValue.isSpecified then
+  if proxyValue.isSpecified and IsDiscordExecutable(ExtractFileName(ParamStr(0))) then
   begin
-    if IsDiscordExecutable(ExtractFileName(ParamStr(0))) then
-      s := s + ' --proxy-server=' + proxyValue.FormatToChromeProxy;
+    proxyUrl := proxyValue.FormatToChromeProxy;
+    s := s + ' --proxy-server=' + proxyUrl;
+
+    // Discord 1.0.9273's updater reads ALL_PROXY. Keep the native SOCKS5
+    // scheme here, unlike the HTTP CONNECT adapter used by the older updater.
+    if proxyValue.isSocks5 and not proxyValue.isAuth and (proxyValue.host <> '') and
+      (Pos('@', proxyValue.host) = 0) and (proxyValue.port > 0) and (proxyValue.port <= High(Word)) then
+      if not Winapi.Windows.SetEnvironmentVariableW('ALL_PROXY', PWideChar(proxyUrl)) then
+        OutputDebugString('Drover: could not set ALL_PROXY for the Discord updater');
   end;
   commandLineCache := s;
 end;
@@ -565,7 +572,7 @@ begin
 
   LoadOriginalVersionDll;
 
-  BuildCommandLineCache;
+  ConfigureDiscordProxy;
 
   RealGetEnvironmentVariableW := InterceptCreate(@GetEnvironmentVariableW, @MyGetEnvironmentVariableW, nil);
   RealCreateProcessW := InterceptCreate(@CreateProcessW, @MyCreateProcessW, nil);
