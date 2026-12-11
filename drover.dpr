@@ -172,14 +172,12 @@ end;
 
 procedure FindDiscordDirs(list: TStringList);
 var
-  subdirs: TArray<string>;
   s, subdir, baseDir: string;
 begin
   baseDir := IncludeTrailingPathDelimiter(ExtractFilePath(ExcludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)))));
   if TDirectory.Exists(baseDir) then
   begin
-    subdirs := TDirectory.GetDirectories(baseDir, 'app-*', TSearchOption.soTopDirectoryOnly);
-    for subdir in subdirs do
+    for subdir in TDirectory.GetDirectories(baseDir, 'app-*', TSearchOption.soTopDirectoryOnly) do
     begin
       s := IncludeTrailingPathDelimiter(subdir);
       if DirHasDiscordExecutable(s) then
