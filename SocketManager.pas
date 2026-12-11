@@ -38,6 +38,11 @@ type
 
 implementation
 
+// Delphi Berlin's Windows unit omits this API.
+{$IF NOT DECLARED(GetTickCount64)}
+function GetTickCount64: UInt64; stdcall; external 'kernel32.dll' name 'GetTickCount64';
+{$IFEND}
+
 constructor TSocketManager.Create;
 begin
   criticalSection := TCriticalSection.Create;
